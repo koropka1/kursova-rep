@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "o4HWyOFu4zRHVHNI8BoJ7sYXeMHXpS1eP7LwbMBaqP8=",
+  "Source": "AutoSchedule.Api",
+  "BasePath": "_content/AutoSchedule.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

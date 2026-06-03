@@ -1,0 +1,144 @@
+@page
+@model AutoSchedule.Api.Pages.IndexModel
+@{
+    ViewData["Title"] = "Auto Schedule";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto Schedule</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        .header { display:flex; align-items:center; gap:14px; padding-bottom:12px; border-bottom:1px solid #e5e7eb; margin-bottom:18px; }
+        .header a { color:#1d4ed8; text-decoration:none; font-weight:600; }
+        .header .spacer { flex:1; }
+        .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+        .btn { background: #2563eb; color: white; border: none; padding: 10px 14px; cursor: pointer; border-radius: 6px; }
+        .link { color: #2563eb; text-decoration: none; display: inline-block; padding: 10px 0; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 10px; margin: 12px 0; border-radius: 6px; }
+        .alert-success { background: #dcfce7; color: #166534; padding: 10px; margin: 12px 0; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+        th { background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/Index">Home</a>
+        <a href="/swagger">Swagger</a>
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <span class="spacer"></span>
+            <span>@User.Identity?.Name</span>
+            <form method="post" asp-page-handler="Logout" style="margin:0;">
+                <button type="submit" class="btn">Logout</button>
+            </form>
+        }
+        else
+        {
+            <span class="spacer"></span>
+            <a href="/Account/Login">Login</a>
+        }
+    </div>
+
+    <h1>University Timetable</h1>
+    <p>View schedule entries. Login is only required for admin actions.</p>
+
+    <div class="toolbar">
+        @if (Model.IsAdmin)
+        {
+            <form method="post" asp-page-handler="Generate">
+                <button type="submit" class="btn">Generate Schedule</button>
+            </form>
+        }
+        <a class="link" href="/swagger">Open Swagger</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert-error">@Model.ErrorMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert-success">@Model.SuccessMessage</div>
+    }
+
+    @if (Model.Entries.Count == 0)
+    {
+        <p>No schedule entries yet. Click "Generate Schedule".</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Day</th>
+                    <th>Lesson #</th>
+                    <th>Subject</th>
+                    <th>Teacher</th>
+                    <th>Group</th>
+                    <th>Room</th>
+                    @if (Model.IsAdmin)
+                    {
+                        <th>Edit</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var entry in Model.Entries)
+            {
+                <tr>
+                    <td>@entry.Id</td>
+                    <td>@entry.DayOfWeek</td>
+                    <td>@entry.LessonNumber</td>
+                    <td>@entry.SubjectName</td>
+                    <td>@entry.TeacherName</td>
+                    <td>@entry.GroupName</td>
+                    <td>@entry.RoomId (cap: @entry.RoomCapacity)</td>
+                    @if (Model.IsAdmin)
+                    {
+                        <td>
+                            <form method="post" asp-page-handler="EditEntry" style="display:flex; gap:6px; align-items:center;">
+                                <input type="hidden" name="EditEntryId" value="@entry.Id" />
+                                <select name="SelectedTimeSlotId">
+                                    @foreach (var slot in Model.TimeSlots)
+                                    {
+                                        if (slot.DayOfWeek == entry.DayOfWeek && slot.LessonNumber == entry.LessonNumber)
+                                        {
+                                            <option value="@slot.Id" selected>@slot.DayOfWeek / #@slot.LessonNumber</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@slot.Id">@slot.DayOfWeek / #@slot.LessonNumber</option>
+                                        }
+                                    }
+                                </select>
+                                <select name="SelectedRoomId">
+                                    @foreach (var room in Model.Rooms)
+                                    {
+                                        if (room.Id == entry.RoomId)
+                                        {
+                                            <option value="@room.Id" selected>Room @room.Id (cap: @room.Capacity)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@room.Id">Room @room.Id (cap: @room.Capacity)</option>
+                                        }
+                                    }
+                                </select>
+                                <button type="submit" class="btn">Save</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</body>
+</html>
